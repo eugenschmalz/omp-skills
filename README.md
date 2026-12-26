@@ -1,6 +1,6 @@
 # omp-skills
 
-Portable, de-personalized skills for **OMP (Oh My Pi)** and **Pi-compatible coding agents**. All bundled scripts and unit tests use **Python 3.12+ stdlib only** with zero external dependencies.
+Portable, de-personalized skills for **OMP (Oh My Pi)** and **Pi-compatible coding agents**. Bundled scripts and tests target **Python 3.12+** (`PyYAML` is required for `skill-creator/scripts/quick_validate.py`; `skill-auditor` and `architecture-spine` use stdlib only).
 
 ## Why These Skills vs Generic Prompts
 
@@ -28,7 +28,7 @@ Copy or symlink any skill directory under `skills/<name>` into your OMP skills d
 
 ## Verification
 
-Run the bundled Python stdlib unit tests without external dependencies:
+Run the bundled `unittest` suites (install `pyyaml` for `skill-creator` if not already present):
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s skills/skill-creator/tests

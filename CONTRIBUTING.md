@@ -5,7 +5,7 @@ Contributions that improve skill clarity, portability, or test coverage are welc
 ## Guidelines
 
 1. **Keep skills portable:** Never include personal names, emails, absolute user-home workstation paths, private vault references, or secrets.
-2. **Use Python stdlib only:** Bundled helper scripts and tests must run on Python 3.12+ without external dependencies.
+2. **Keep dependencies minimal:** Bundled helper scripts and tests must target Python 3.12+ stdlib (`PyYAML` is used only by `skill-creator/scripts/quick_validate.py`).
 3. **Validate before opening a PR:** Run the structural validator and all bundled unit tests with bytecode generation disabled:
 
 ```bash

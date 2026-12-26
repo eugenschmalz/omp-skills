@@ -12,4 +12,4 @@ All notable changes to this repository are documented in this file.
   - `skills/karpathy-guidelines/`: surgical coding workflow and targeted verification.
   - `skills/spec-kernel/`: compact 4-part implementation mini-spec contract.
   - `skills/git-context-manager/`: read-only Git context inspection (`git://` URIs + bounded CLI fallback).
-- **CI & Trust Pack:** GitHub Actions workflow (`.github/workflows/test.yml`) running all 32 stdlib unit tests on Python 3.12, `LICENSE`, `SECURITY.md`, `CONTRIBUTING.md`, and issue templates.
+- **CI & Trust Pack:** GitHub Actions workflow (`.github/workflows/test.yml`) running all 32 `unittest` tests on Python 3.12 (`PyYAML` for `skill-creator`), `LICENSE`, `SECURITY.md`, `CONTRIBUTING.md`, and issue templates.

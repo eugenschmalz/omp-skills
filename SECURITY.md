@@ -4,7 +4,7 @@
 
 All skills in this repository are designed to be portable, self-contained, and safe to inspect:
 
-- **Python stdlib only:** Bundled scripts (`quick_validate.py`, `scout_audit.py`, `scout_spine.py`, etc.) use only the Python 3.12+ standard library and require no third-party packages.
+- **Minimal Python footprint:** Bundled scripts target Python 3.12+; `scout_audit.py` and `scout_spine.py` use stdlib only, and `quick_validate.py` requires only `PyYAML` for YAML frontmatter parsing.
 - **Read-only scouts:** Discovery and audit scripts (`scout_audit.py`, `scout_spine.py`, `quick_validate.py`) inspect target paths read-only and do not make network requests.
 - **Zero-secret posture:** This repository contains no credentials, tokens, `.env` files, personal workstation paths, or private session data.
 
