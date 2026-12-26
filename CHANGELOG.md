@@ -2,6 +2,20 @@
 
 All notable changes to this repository are documented in this file.
 
+## [0.4.0] - 2026-12-26
+
+### Added
+- **Batch 3B (12 portable English-only OMP/Pi skills, 38 total, 233 stdlib unit tests across 14 suites):**
+  - `skills/grill-me-curator/` (`scripts/grill_memory.py`, 66 unit tests)
+  - `skills/pi-package-auditor/` (`scripts/validate_audit_report.py`, `scripts/verify_and_extract_npm_pack.py`, 42 unit tests)
+  - `skills/evidence-based-research/` (`scripts/research.py`, 36 unit tests)
+  - `skills/autodrawio-v2/` (5 C4 `.drawio` Python scripts, `LICENSE.drawio`, 9 unit tests)
+  - `skills/code-guard/` (`scripts/guard.py`, 7 unit tests with graceful analyzer skips)
+  - `skills/distill/` (`scripts/check.sh`, 7 unit tests)
+  - `skills/web-research-protocol/` (`scripts/scout-research-state.py`, health probes, 4 unit tests)
+  - `skills/summarize-media/` (`scripts/fetch-transcript.py`, `scripts/scout-video.sh`, 3 unit tests)
+  - `skills/architect-partner/`, `skills/architect-calculator/` (split cleanly from nested layout; optional `openpyxl`), `skills/llm-docs/` (Linux prerequisites documented), `skills/data-architect/`.
+
 ## [0.3.0] - 2026-12-26
 
 ### Added

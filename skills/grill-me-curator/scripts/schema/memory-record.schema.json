@@ -1,0 +1,82 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "grill-memory/v1",
+  "title": "Grill-me memory record (synthetic prototype)",
+  "description": "Shape of one parsed Grill-me memory record and of the parsed memory document. The on-disk form is canonical Markdown (see ../grill-me/references/memory-record-format.md); this schema documents the parsed structure that the helper validates. Structure only: it does not assert that the answer is true, useful, applicable or complete.",
+  "type": "object",
+  "required": ["schema", "records"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "grill-memory/v1" },
+    "records": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/record" }
+    }
+  },
+  "$defs": {
+    "singleLineValue": {
+      "type": "string",
+      "pattern": "^(?!none$)\\S(?:[^\\n\\r]*\\S)?$",
+      "description": "Non-empty single-line value: no line breaks, no leading or trailing whitespace, and not the reserved literal 'none' (which the canonical format renders for an empty value)."
+    },
+    "singleLineValueOrEmpty": {
+      "type": "string",
+      "pattern": "^(?!none$)(?:\\S(?:[^\\n\\r]*\\S)?)?$",
+      "description": "Single-line value that may be empty. The literal 'none' is reserved and rejected."
+    },
+    "record": {
+      "type": "object",
+      "required": ["id", "answer", "applicability", "conditions", "confirmation", "source", "state"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^GM-[0-9]{4}$",
+          "description": "Stable record identifier. It does not change across updates."
+        },
+        "answer": {
+          "description": "The reusable answer or constraint, in one line.",
+          "allOf": [{ "$ref": "#/$defs/singleLineValue" }]
+        },
+        "applicability": {
+          "description": "Where the answer applies. Identical applicability on two active records is a structural conflict signal.",
+          "allOf": [{ "$ref": "#/$defs/singleLineValue" }]
+        },
+        "conditions": {
+          "description": "Conditions, limits or expiry context. Empty when there are none.",
+          "allOf": [{ "$ref": "#/$defs/singleLineValueOrEmpty" }]
+        },
+        "confirmation": {
+          "enum": ["user-confirmed", "assistant-reported", "unconfirmed"],
+          "description": "Confirmation basis. Only 'user-confirmed' may be in state 'active'."
+        },
+        "confirmed_date": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "Required for user-confirmed records; invalid otherwise."
+        },
+        "source": {
+          "description": "Point synthetic source: '<relative material path>#<evidence id>'. Must resolve inside the declared synthetic root and be declared in an evidence document.",
+          "allOf": [{ "$ref": "#/$defs/singleLineValue" }]
+        },
+        "state": {
+          "enum": ["active", "needs-confirmation", "superseded", "revoked"],
+          "description": "Only user-confirmed records may be active. An unconfirmed record stays in needs-confirmation or moves to a terminal state (superseded/revoked)."
+        },
+        "gap": {
+          "description": "Explicitly recorded unknown part of a partial answer. Empty when the answer has no known gap.",
+          "allOf": [{ "$ref": "#/$defs/singleLineValueOrEmpty" }]
+        },
+        "supersedes": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^GM-[0-9]{4}$" },
+          "description": "Comma-separated on disk; an item must not contain a comma."
+        },
+        "superseded_by": {
+          "type": "string",
+          "description": "Required for state 'superseded'; invalid otherwise."
+        }
+      }
+    }
+  }
+}

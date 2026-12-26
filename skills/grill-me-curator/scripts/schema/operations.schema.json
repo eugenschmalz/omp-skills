@@ -1,0 +1,127 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "grill-memory-operations/v1",
+  "title": "Grill-me curator operations document (synthetic prototype)",
+  "description": "Declarative, versioned contract for the documents the Grill-me helper consumes. Runtime enforcement lives in scripts/grill_memory.py; this schema documents the accepted shape and is the contract that fixtures and previews must satisfy. It does not express semantic truth, usefulness or source completeness.",
+  "type": "object",
+  "required": ["schema", "operations"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "grill-memory-operations/v1" },
+    "evidence": {
+      "description": "Relative paths (inside the declared synthetic root) to evidence documents that support the operations.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/relativePath" },
+      "default": []
+    },
+    "operations": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/operation" }
+    }
+  },
+  "$defs": {
+    "relativePath": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Relative to the declared synthetic root. No absolute paths, no traversal, no hidden segments, no symlinks."
+    },
+    "singleLineValue": {
+      "type": "string",
+      "pattern": "^(?!none$)\\S(?:[^\\n\\r]*\\S)?$",
+      "description": "Non-empty single-line value: no line breaks, no leading or trailing whitespace, not the reserved literal 'none'."
+    },
+    "singleLineValueOrEmpty": {
+      "type": "string",
+      "pattern": "^(?!none$)(?:\\S(?:[^\\n\\r]*\\S)?)?$",
+      "description": "Single-line value that may be empty. The literal 'none' is reserved and rejected."
+    },
+    "recordPayload": {
+      "type": "object",
+      "description": "Record fields supplied by an operation. Values must be representable in the canonical single-line form; unsupported values are rejected before any write. Empty string means 'no value'. 'none' is the rendered form in the Markdown memory file, not a literal value.",
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^GM-[0-9]{4}$" },
+        "answer": { "$ref": "#/$defs/singleLineValue" },
+        "applicability": { "$ref": "#/$defs/singleLineValue" },
+        "conditions": { "$ref": "#/$defs/singleLineValueOrEmpty" },
+        "confirmation": { "enum": ["user-confirmed", "assistant-reported", "unconfirmed"] },
+        "confirmed_date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "source": { "$ref": "#/$defs/singleLineValue" },
+        "state": { "enum": ["active", "needs-confirmation", "superseded", "revoked"] },
+        "gap": { "$ref": "#/$defs/singleLineValueOrEmpty" },
+        "supersedes": { "type": "array", "items": { "type": "string" } },
+        "superseded_by": { "$ref": "#/$defs/singleLineValue" }
+      }
+    },
+    "operation": {
+      "type": "object",
+      "required": ["op", "reason"],
+      "properties": {
+        "op": { "enum": ["add", "update", "replace", "confirm", "set_state"] },
+        "reason": { "type": "string", "minLength": 1 },
+        "id": { "type": "string", "pattern": "^GM-[0-9]{4}$" },
+        "record": { "$ref": "#/$defs/recordPayload" },
+        "set": {
+          "type": "object",
+          "description": "Updatable fields only. Confirmation and state changes require 'confirm' or 'set_state'.",
+          "additionalProperties": false,
+          "properties": {
+            "answer": { "$ref": "#/$defs/singleLineValue" },
+            "applicability": { "$ref": "#/$defs/singleLineValue" },
+            "conditions": { "$ref": "#/$defs/singleLineValueOrEmpty" },
+            "gap": { "$ref": "#/$defs/singleLineValueOrEmpty" },
+            "source": { "$ref": "#/$defs/singleLineValue" }
+          }
+        },
+        "state": { "enum": ["active", "needs-confirmation", "revoked"] },
+        "confirmed_date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "source": { "$ref": "#/$defs/singleLineValue" }
+      }
+    },
+    "evidenceDocument": {
+      "type": "object",
+      "required": ["schema", "synthetic_only", "coverage", "items"],
+      "additionalProperties": true,
+      "properties": {
+        "schema": { "const": "grill-evidence/v1" },
+        "synthetic_only": { "const": true },
+        "coverage": { "enum": ["complete", "partial", "unknown"] },
+        "selected_by": { "type": "string" },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["id", "kind", "material"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$" },
+              "kind": { "enum": ["user-message", "assistant-message"] },
+              "material": { "$ref": "#/$defs/relativePath" },
+              "ancestry": { "enum": ["known", "unknown"] },
+              "shared_ancestor": { "type": "string" },
+              "note": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "previewDocument": {
+      "type": "object",
+      "required": ["schema", "memory_path", "before_digest", "preview_id"],
+      "properties": {
+        "schema": { "const": "grill-memory-preview/v1" },
+        "memory_path": { "$ref": "#/$defs/relativePath" },
+        "operations_path": { "$ref": "#/$defs/relativePath" },
+        "before_digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+        "after_digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+        "unchanged": { "type": "boolean" },
+        "changes": { "type": "array" },
+        "skipped": { "type": "array" },
+        "warnings": { "type": "array", "items": { "type": "string" } },
+        "errors": { "type": "array", "items": { "type": "string" } },
+        "preview_id": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }
+      }
+    }
+  }
+}
