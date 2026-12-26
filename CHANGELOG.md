@@ -2,6 +2,15 @@
 
 All notable changes to this repository are documented in this file.
 
+## [0.3.0] - 2026-12-26
+
+### Added
+- **Batch 3A (9 portable OMP/Pi skills, 26 total, 59 stdlib unit tests across 6 suites):**
+  - `skills/skill-opensource/` (`scripts/export_skill.py`, `scripts/scan-personal.sh`, 12 unit tests)
+  - `skills/session-handoff/` (`scripts/validate_handoff.py`, 8 unit tests)
+  - `skills/mcp-server-onboarding/` (`scripts/scout_mcp_config.py`, 7 unit tests)
+  - `skills/code-craftsman/`, `skills/create-new-skill/`, `skills/deep-technical-research/`, `skills/final-review/`, `skills/greenfield-project-bootstrap/`, `skills/grill-me/`.
+
 ## [0.2.0] - 2026-12-26
 
 ### Added
