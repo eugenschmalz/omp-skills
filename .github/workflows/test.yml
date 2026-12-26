@@ -16,9 +16,5 @@ jobs:
           python-version: "3.12"
       - name: Install PyYAML for skill-creator validator
         run: python3 -m pip install --disable-pip-version-check pyyaml
-      - name: Run skill-creator tests
-        run: python3 -m unittest discover -s skills/skill-creator/tests
-      - name: Run skill-auditor tests
-        run: python3 -m unittest discover -s skills/skill-auditor/tests
-      - name: Run architecture-spine tests
-        run: python3 -m unittest discover -s skills/architecture-spine/tests
+      - name: Run auto-discover CI checks
+        run: python3 scripts/ci_check.py

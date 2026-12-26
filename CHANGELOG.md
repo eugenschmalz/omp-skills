@@ -2,6 +2,13 @@
 
 All notable changes to this repository are documented in this file.
 
+## [0.2.0] - 2026-12-26
+
+### Added
+- **Auto-discovering CI (`scripts/ci_check.py`):** stdlib-only runner wired into `.github/workflows/test.yml` that automatically discovers `skills/*/tests`, validates every `skills/*` via `quick_validate.py --json`, and enforces zero-bytecode/symlink/env hygiene and redacted privacy gates.
+- **Batch 2 (11 portable OMP/Pi skills, 17 total):**
+  - `skills/auto-reflection/`, `skills/gherkin/`, `skills/git-commit-message/`, `skills/github-pr-workflow/`, `skills/independent-work-review/`, `skills/issue-acceptance/`, `skills/issue-authoring/` (`scripts/create-issue.sh`), `skills/oss-production-release/`, `skills/project-evolution-advisor/`, `skills/todo-planning/`, `skills/verification-rule/`.
+
 ## [0.1.0] - 2026-12-26
 
 ### Added
