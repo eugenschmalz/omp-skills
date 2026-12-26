@@ -1,0 +1,15 @@
+# Changelog
+
+All notable changes to this repository are documented in this file.
+
+## [0.1.0] - 2026-12-26
+
+### Added
+- **Pilot Batch 1 (6 portable OMP/Pi skills):**
+  - `skills/skill-creator/`: skill scaffolding, structural validator (`quick_validate.py`), fingerprinting, packaging, and 20 stdlib unit tests.
+  - `skills/skill-auditor/`: read-only preflight (`scout_audit.py` with degraded fallback), 4-dimension audit framework, and 6 stdlib unit tests.
+  - `skills/architecture-spine/`: repository architecture scout (`scout_spine.py`), boundary/ADR guidance, and 6 stdlib unit tests.
+  - `skills/karpathy-guidelines/`: surgical coding workflow and targeted verification.
+  - `skills/spec-kernel/`: compact 4-part implementation mini-spec contract.
+  - `skills/git-context-manager/`: read-only Git context inspection (`git://` URIs + bounded CLI fallback).
+- **CI & Trust Pack:** GitHub Actions workflow (`.github/workflows/test.yml`) running all 32 stdlib unit tests on Python 3.12, `LICENSE`, `SECURITY.md`, `CONTRIBUTING.md`, and issue templates.
