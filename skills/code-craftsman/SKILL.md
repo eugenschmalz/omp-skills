@@ -1,6 +1,6 @@
 ---
 name: code-craftsman
-description: "Use when implementing a non-trivial feature, module, algorithm, or typed API; refactoring tightly coupled logic; or designing unit, integration, or property tests. Apply test-driven development, clear contracts, and cohesive modules. For trivial edits, use the surgical coding workflow instead."
+description: "Use when building a new app, browser UI, game, feature, module, algorithm, or typed API; refactoring tightly coupled logic; or designing unit, integration, or property tests. Runs bounded reference and contract discovery (via spec-kernel) before coding, then applies modular topology, strict contracts, and TDD. Not for trivial edits (karpathy-guidelines)."
 license: MIT
 ---
 
@@ -22,9 +22,12 @@ Use this skill when:
 
 ---
 
-## Documentation Strategy
+## Phase 0: Pre-Coding Contract & Reference Gate
 
-This skill is self-contained. For third-party library APIs or language-specific typing details, retrieve authoritative documentation via `context7` first; use `web_search` only when current external information is required and host/network rules allow it.
+Before writing the first source file for a non-trivial task, raw/under-specified prompt, new UI, or domain-standard problem (even on a vanilla HTML/CSS/JS or stdlib stack with no third-party libraries):
+1. Run `spec-kernel` **Reference Discovery (Phase 0)** to pin the 4-part mini-spec and 1-3 authoritative references (domain standard/specification, official API docs, or vetted OSS/UI reference).
+2. For small local extensions where existing repository patterns are the sole authority, explicitly record `no-reference: local-pattern` and proceed.
+3. For third-party library APIs or language-specific typing details, retrieve official documentation via `context7` (if mounted) or targeted `web_search`/official docs when host/network rules allow it -- never rely on stale model memory.
 
 ---
 
@@ -202,14 +205,24 @@ Always verify code execution with headless, non-interactive commands. Prefer tar
 
 | Language / Stack | Primary Test Runner | Fallback (when runner is missing) |
 |---|---|---|
-| **Python** | `pytest -v -q --tb=short <targeted-test>` | `python3 -m unittest discover -s tests/` or `python3 -m py_compile <file.py>` |
-| **Node / TypeScript** | `npm test -- --run` / `npx --no-install vitest run` | `node --check <file.js>` / `npx --no-install tsc --noEmit` |
+| **Python** | `pytest -v -q --tb=short <targeted-test>` / `python3 -m unittest` | `python3 -m py_compile <file.py>` |
+| **Node / TypeScript** | `node --test <target>` / `npm test -- --run` / `npx --no-install vitest run` | `node --check <file.js>` / `npx --no-install tsc --noEmit` |
 | **Rust** | `cargo test --quiet <target>` | `cargo check` |
 | **Go** | `go test ./<target-package>` | `go vet ./<target-package>` |
 
-### Deploy Gate: Browser HTML and Google Apps Script
+### Invariant Test Gate (Phase 0 & Non-Trivial Logic)
+- When a local stdlib or project test runner is available (`node --test`, `pytest`, `python3 -m unittest`, `cargo test`, `go test`), shipping non-trivial domain logic or Phase 0 standard invariants with `0` automated tests is a **GATE FAIL**, not an acceptable "limitation".
+- Syntax and type checks (`node --check`, `py_compile`, `tsc --noEmit`) verify parsing/types only -- never treat them as proof of runtime or domain invariants.
+- Write and run a targeted automated test suite covering the core Phase 0 invariants and critical edge cases; only fall back to syntax-only checks when no runnable test runtime exists in the environment (and report why).
+
+### UI Visual & Geometry Gate (Browser / Web UI)
+- Verify using the actual target delivery mode (e.g., local HTTP server whenever ES modules, `fetch`, or CORS require HTTP -- never a broken `file://` fallback; `file://` is valid only for self-contained file-opened tools).
+- Check rendered geometry across desktop and narrow viewports -- including dynamic resize and `devicePixelRatio > 1` when canvas or flex/grid sizing is used: confirm that **all** primary and secondary panels (main view, sidebars, controls/legends) have non-degenerate sizes with no unintended clipping or overflow (`rect.bottom <= innerHeight` for viewport-locked/single-screen layouts; proper scroll containers with reachable controls for intentionally scrollable pages).
+- Capture and directly inspect at least one live screenshot of the running URL (never discard it in an unused variable), verify zero console/page errors, and exercise key interactive flows (initial load, primary actions, pause/reset, and at least one visible failure/empty state).
+- Never build inline `onclick`/`onchange` (or other executable attributes) by concatenating strings with data; use DOM nodes, `textContent`, and `addEventListener` (direct or delegated).
+
+### Deploy Gate: Inline Scripts and Google Apps Script
 - Before any deployment, run `node --check` on every `.gs` file (e.g. `node --check - < Code.gs`) and on each executable inline `<script>` extracted from `.html` with an HTML parser. For module blocks use `node --input-type=module --check -`; if templates generate JavaScript, also render representative success/error pages and check their executable blocks. Fail the gate on missing expected blocks or nonzero exit; HTML/LSP diagnostics do not replace these checks. Clean temporary test artifacts.
-- Never build inline `onclick`/`onchange` (or other executable attributes) by concatenating strings with data. Use DOM nodes, `textContent` and `addEventListener` (direct or delegated), and test initial load and key interactions in a browser, including a visible failure.
 - For Apps Script, parse `appsscript.json` and verify the runtime, OAuth scopes required by the actual service calls, and the target deployment's access and execution identity. Do not broaden access as an authorization workaround. After updating the intended version, verify the owner's `/exec` load and error/consent behavior when permitted; distinguish deployed metadata from browser acceptance.
 
 ### Failure Mode Protocol (Breaking the Loop)
@@ -226,14 +239,18 @@ If a test, build, or command fails twice with the same root cause:
 ======================================================================
                SENIOR IMPLEMENTATION VERIFICATION GATE
 ======================================================================
+[ ] 0. Reference & Spec Gate: Phase 0 contract + references recorded (or explicit no-reference: local-pattern).
 [ ] 1. Type Safety Check:     All signatures fully typed; no untyped dicts.
 [ ] 2. File Sizing Check:     New/substantially modified files target <= 300 lines; broader refactors approved.
 [ ] 3. Topology Check:        Single-responsibility layout; no new generic dumping grounds.
 [ ] 4. Error Safety Check:    Explicit domain exceptions; zero bare 'except:'.
 [ ] 5. Edge-Case Coverage:    Empty/zero/None/boundary inputs tested.
-[ ] 6. Test Suite Run:        pytest (or target test runner) PASSES 100%.
-[ ] 7. Web/Apps Script Gate: Applicable .gs and extracted scripts pass node --check;
-    no dynamic inline handlers; browser smoke and manifest/permissions verified.
+[ ] 6. Invariant Test Gate:   Automated tests for Phase 0 invariants & edges PASS 100%
+    (0 tests when a local runner exists = FAIL; syntax check alone is insufficient).
+[ ] 7. UI & Deploy Gate:      Browser UI verified via target delivery mode (all panels
+    non-degenerate, no unintended clipping/overflow incl. resize/DPR>1, 0 console errors,
+    inspected screenshot); .gs/inline scripts pass node --check, no dynamic inline
+    handlers, manifest/permissions verified.
 [ ] 8. Placement, Skills & README Gate: New utilities have an approved permanent home
     or an explicitly user-selected destination,
     no outstanding development duplicates, correctly scoped associated skills, and a

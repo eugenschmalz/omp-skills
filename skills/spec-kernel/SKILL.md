@@ -1,6 +1,6 @@
 ---
 name: spec-kernel
-description: "Use before a non-trivial code change to pin the implementation contract: scope, invariants, failure modes, and measurable acceptance. Applies to modules, algorithms, API or schema changes, migrations, concurrency, and risky refactors. Not for routine one-line edits or writing the project backlog."
+description: "Use before non-trivial implementation, an under-specified or raw feature request, or domain-standard work (games, protocols, algorithms, new UIs, APIs, schemas, migrations, concurrency, risky refactors) to discover bounded references and pin scope, invariants, failure modes, and measurable acceptance. Not for routine one-line edits or writing the project backlog."
 ---
 
 # Spec Kernel
@@ -20,12 +20,12 @@ Do not use for trivial one-line edits unless the user asks for a mini-spec.
 
 ## Documentation Strategy
 
-Use the current project as the authority:
-- active runtime/project instructions first;
-- existing README/design docs/specs/tests when present;
-- OMP-native `find`/`grep`/`lsp` or configured bounded indexed retrieval when host rules require it;
-- targeted native `read` for exact files before editing;
-- Context7 or official docs for third-party APIs.
+Use verified sources in priority order:
+- active runtime/project instructions and existing README/design docs/specs/tests;
+- OMP-native `find`/`grep`/`lsp` or configured bounded indexed retrieval when host rules require it, followed by targeted native `read` before editing;
+- domain specifications and standards (RFC, MDN, WCAG, official domain guidelines) whenever the task implements an established domain -- even on a vanilla stack with no third-party libraries;
+- Context7 (if mounted) or official documentation for third-party APIs;
+- 1-2 high-quality OSS reference implementations or visual/UX references when requirements are under-specified.
 
 Do not assume domain-specific source paths, capability registers, or test layouts exist. Discover the local layout boundedly and adapt to it.
 
@@ -39,6 +39,19 @@ Hard boundaries:
 - Do not add dependencies, run installs, mutate databases, change global config, or broaden scope without approval.
 - Do not edit from cached/indexed lines; verify current disk state with targeted `read` before mutation.
 - Stop after 2 failures with the same root cause and report the diagnostic tri-tuple.
+
+## Reference Discovery (Phase 0)
+
+Run this bounded step before locking the mini-spec whenever the prompt is raw/under-specified, creates a new app or UI, or implements an established domain (game rules, protocol, format, algorithm, accessibility/UX pattern, or unfamiliar API).
+
+- **Escape valve:** Skip only for small local edits where existing repository code is the sole authority, and record `no-reference: local-pattern` in the spec. No tag means no exception.
+- **Layered search (budget: up to 3 sources; stop once acceptance invariants are clear):**
+  1. Local repository patterns, specs, and tests.
+  2. Authoritative domain standard or specification (RFC, MDN, WCAG, official domain guideline) -- required even when using vanilla HTML/CSS/JS or stdlib.
+  3. Official library/API docs (Context7 if mounted, else targeted official docs via `web_search`/`read`).
+  4. 1-2 vetted OSS reference implementations (inspect architecture and edge-case invariants only; never copy code blindly or ignore licenses) or visual/UX references for new UIs.
+- **Ground the contract:** Map non-trivial acceptance criteria to their source URL/standard; if no authoritative source is found, label `[from memory]`.
+- **Decision fork:** If one dominant standard exists, adopt it directly and name it in one line. Ask the user (`ask`) only when references expose materially different directions (visual style, architecture, scope tradeoff) with 2-3 options and a recommended default.
 
 ## The 4-Part Mini-Spec
 
@@ -123,6 +136,7 @@ For non-trivial tasks, use:
 
 ```text
 Spec Kernel:
+- References: <standard/source URLs, [from memory], or no-reference: local-pattern>
 - Boundary: <inputs/outputs/out-of-scope>
 - Invariants: <correctness/failure/resource/security>
 - Acceptance: <happy path + edge cases + observable proof>
